@@ -63,8 +63,6 @@ var requiredReleaseBaseFiles = []string{
 	releaseUpdaterExePath,
 	"VERSION",
 	releaseBuildInfoPath,
-	"LICENSE",
-	"THIRD-PARTY-NOTICES.md",
 	"app/prompts/APPEND_SYSTEM.md",
 	"app/telemetry/timserver_1.crt",
 	"app/telemetry/currency.json",
@@ -271,6 +269,13 @@ func checkRequiredManifestPaths(sums map[string]string) error {
 		if _, ok := sums[p]; !ok {
 			return fmt.Errorf("missing required file in sha256Sums: %s", p)
 		}
+	}
+	_, hasDocsLicense := sums["docs/LICENSE"]
+	_, hasDocsNotices := sums["docs/THIRD-PARTY-NOTICES.md"]
+	_, hasRootLicense := sums["LICENSE"]
+	_, hasRootNotices := sums["THIRD-PARTY-NOTICES.md"]
+	if !(hasDocsLicense && hasDocsNotices) && !(hasRootLicense && hasRootNotices) {
+		return fmt.Errorf("missing required license/notices files in sha256Sums")
 	}
 	for _, p := range requiredReleaseDefaultConfigs {
 		if _, ok := sums[p]; !ok {
@@ -968,7 +973,9 @@ func classifyReleaseProgramPath(path string) error {
 		return fmt.Errorf("release cannot include user data path: %s", path)
 	}
 	switch path {
-	case "cst-pilot.exe", "VERSION", "README.md", "CHANGELOG.md", "LICENSE", "THIRD-PARTY-NOTICES.md":
+	case "cst-pilot.exe", "VERSION",
+		"docs/README.md", "docs/CHANGELOG.md", "docs/LICENSE", "docs/THIRD-PARTY-NOTICES.md",
+		"README.md", "CHANGELOG.md", "LICENSE", "THIRD-PARTY-NOTICES.md":
 		return nil
 	}
 	if strings.HasPrefix(path, "app/") || (!strings.Contains(path, "/") && strings.HasSuffix(lower, ".dll")) {
